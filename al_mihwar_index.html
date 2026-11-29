@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d58">
+  <title>عيادة المحور للعلاج الطبيعي</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+    :root{--navy:#123d58;--blue:#1e607b;--bg:#f3f6f9;--line:#e4eaf0;--muted:#667085}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172033;font-family:Cairo,Arial,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .wrap{max-width:1120px;margin:auto;padding:22px 16px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border-radius:15px;background:var(--navy);color:white;display:grid;place-items:center;font-size:23px;font-weight:800}
+    h1{font-size:20px;margin:0}h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:0 0 12px}.sub,.muted{color:var(--muted);font-size:13px}
+    .card{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #17203308}
+    .login{max-width:440px;margin:7vh auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:13px;font-weight:700}
+    input,select,textarea{border:1px solid #d7dfe7;border-radius:10px;padding:11px;background:#fff;min-width:0;width:100%;outline-color:var(--blue)}
+    textarea{min-height:75px;resize:vertical}.btn{border:0;border-radius:10px;background:var(--navy);color:white;padding:10px 16px;font-weight:700}
+    .btn.light{background:#eaf1f5;color:var(--navy)}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+    .stat{background:#e9f1f5;border-radius:14px;padding:16px}.stat b{display:block;font-size:25px;color:var(--navy)}
+    .notice{padding:12px 14px;border-radius:11px;background:#fff4d9;color:#76520b;margin:12px 0;font-size:13px}
+    .error{color:#a52c2c}.success{color:#18794e}.hidden{display:none!important}
+    .tablebox{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:right;padding:11px;border-bottom:1px solid #edf0f3;font-size:13px}th{color:var(--muted)}
+    .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e8f2f5;color:var(--navy);font-size:12px}
+    .empty{text-align:center;color:var(--muted);padding:20px}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+    @media(max-width:600px){.wrap{padding:14px 10px}.card{padding:14px}.top{align-items:flex-start}h1{font-size:17px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="mark">م</div><div><h1>عيادة المحور</h1><div class="sub">للعلاج الطبيعي والتأهيل</div></div></div>
+      <div id="topActions" class="actions hidden"><span id="rolePill" class="pill"></span><button id="logoutBtn" class="btn light">تسجيل الخروج</button></div>
+    </header>
+
+    <section id="setupNotice" class="notice hidden">
+      لم يتم إعداد Firebase بعد. افتح هذا الملف بمحرر نصوص، وضع إعدادات مشروع Firebase مكان القيم التجريبية في نهاية الملف، ثم ارفع الملف إلى Firebase Hosting.
+    </section>
+
+    <section id="loginView" class="card login">
+      <h2>تسجيل الدخول</h2>
+      <p class="muted">أدخل البريد الإلكتروني وكلمة المرور المخصصين من إدارة العيادة.</p>
+      <form id="loginForm">
+        <label class="field">البريد الإلكتروني<input id="email" type="email" autocomplete="username" required></label>
+        <label class="field">كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label>
+        <button id="loginBtn" class="btn" type="submit">دخول</button>
+        <p id="loginError" class="error"></p>
+      </form>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div id="message" class="notice hidden"></div>
+      <div class="stats">
+        <div class="stat"><b id="patientCount">0</b><span>المرضى الظاهرون</span></div>
+        <div class="stat"><b id="appointmentCount">0</b><span>المواعيد الظاهرة</span></div>
+        <div class="stat"><b id="userName">—</b><span>الحساب الحالي</span></div>
+      </div>
+
+      <section id="addPatientCard" class="card hidden">
+        <h2>إضافة مريض</h2>
+        <form id="patientForm" class="grid">
+          <label class="field">اسم المريض<input id="patientName" required></label>
+          <label class="field">رقم الهاتف<input id="patientPhone"></label>
+          <label class="field">التشخيص<input id="patientDiagnosis"></label>
+          <label class="field">القسم<select id="patientDiscipline">
+            <option>General Assessment</option><option>Stroke Rehabilitation</option>
+            <option>Musculoskeletal</option><option>Pediatric / Cerebral Palsy</option><option>Sports Rehabilitation</option>
+          </select></label>
+          <div class="field"><span>&nbsp;</span><button class="btn" type="submit">حفظ المريض</button></div>
+        </form>
+      </section>
+
+      <section id="assignCard" class="card hidden">
+        <h2>إسناد مريض إلى معالج</h2>
+        <form id="assignForm" class="grid">
+          <label class="field">المريض<select id="assignPatient" required></select></label>
+          <label class="field">المعالج<select id="assignTherapist" required></select></label>
+          <div class="field"><span>&nbsp;</span><button class="btn" type="submit">إسناد المريض</button></div>
+        </form>
+      </section>
+
+      <section id="appointmentCard" class="card hidden">
+        <h2>إضافة موعد</h2>
+        <form id="appointmentForm" class="grid">
+          <label class="field">المريض<select id="appointmentPatient" required></select></label>
+          <label id="therapistField" class="field">المعالج<select id="appointmentTherapist"></select></label>
+          <label class="field">التاريخ والوقت<input id="appointmentDate" type="datetime-local" required></label>
+          <label class="field">ملاحظات<input id="appointmentNotes"></label>
+          <div class="field"><span>&nbsp;</span><button class="btn" type="submit">حفظ الموعد</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>المرضى</h2><div class="tablebox"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th>التشخيص</th><th>القسم</th></tr></thead><tbody id="patientsRows"></tbody></table></div>
+        <div id="patientsEmpty" class="empty hidden">لا توجد سجلات ظاهرة لهذا الحساب.</div>
+      </section>
+      <section class="card">
+        <h2>المواعيد</h2><div class="tablebox"><table><thead><tr><th>المريض</th><th>التاريخ والوقت</th><th>الحالة</th><th>ملاحظات</th></tr></thead><tbody id="appointmentsRows"></tbody></table></div>
+        <div id="appointmentsEmpty" class="empty hidden">لا توجد مواعيد حالياً.</div>
+      </section>
+    </section>
+    <footer>AL-MIHWAR Physiotherapy Clinic</footer>
+  </main>
+
+  <script type="module">
+    // ضع إعدادات تطبيق Firebase Web هنا من Project settings > Your apps.
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js");
+    const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } =
+      await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js");
+    const { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, where,
+      orderBy, updateDoc, arrayUnion, serverTimestamp } =
+      await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js");
+
+    const configured = firebaseConfig.apiKey !== "YOUR_API_KEY" &&
+      firebaseConfig.projectId !== "YOUR_PROJECT_ID";
+    const setupNotice = document.getElementById("setupNotice");
+    if (!configured) setupNotice.classList.remove("hidden");
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    let currentUser = null, profile = null, patients = [], therapists = [], appointments = [];
+
+    function message(text, error=false) {
+      $("message").textContent = text;
+      $("message").classList.remove("hidden");
+      $("message").classList.toggle("error", error);
+      if (!error) $("message").classList.add("success");
+    }
+    function roleName(role) { return ({manager:"مدير",therapist:"معالج",patient:"مريض"})[role] || "مستخدم"; }
+    function optionList(el, rows, labelFn) {
+      el.innerHTML = '<option value="">اختر</option>';
+      rows.forEach(row => { const o=document.createElement("option"); o.value=row.id || row.uid; o.textContent=labelFn(row); el.appendChild(o); });
+    }
+    function safeCell(value) { const td=document.createElement("td"); td.textContent=value || "—"; return td; }
+
+    async function loadData() {
+      const role = profile.role;
+      let pq;
+      if (role === "manager") pq = query(collection(db,"patients"));
+      else if (role === "therapist") pq = query(collection(db,"patients"),where("assignedTherapistIds","array-contains",currentUser.uid));
+      else pq = query(collection(db,"patients"),where("patientUid","==",currentUser.uid));
+      const ps = await getDocs(pq);
+      patients = ps.docs.map(d=>({id:d.id,...d.data()}));
+      let aq;
+      if (role === "manager") aq = query(collection(db,"appointments"),orderBy("startsAt","asc"));
+      else if (role === "therapist") aq = query(collection(db,"appointments"),where("therapistId","==",currentUser.uid),orderBy("startsAt","asc"));
+      else if (patients[0]) aq = query(collection(db,"appointments"),where("patientId","==",patients[0].id),orderBy("startsAt","desc"));
+      appointments = aq ? (await getDocs(aq)).docs.map(d=>({id:d.id,...d.data()})) : [];
+      therapists = [];
+      if (role === "manager") {
+        const ts = await getDocs(query(collection(db,"users"),where("role","==","therapist")));
+        therapists = ts.docs.map(d=>({uid:d.id,...d.data()}));
+      }
+      render();
+    }
+    function render() {
+      $("patientCount").textContent=patients.length;
+      $("appointmentCount").textContent=appointments.length;
+      $("userName").textContent=profile.displayName || "مستخدم";
+      $("patientsRows").innerHTML="";
+      patients.forEach(p=>{const tr=document.createElement("tr");tr.append(safeCell(p.fullName),safeCell(p.phone),safeCell(p.diagnosis),safeCell(p.discipline));$("patientsRows").appendChild(tr);});
+      $("patientsEmpty").classList.toggle("hidden",patients.length>0);
+      $("appointmentsRows").innerHTML="";
+      appointments.forEach(a=>{const tr=document.createElement("tr");const patient=patients.find(p=>p.id===a.patientId);
+        tr.append(safeCell(patient?.fullName || a.patientId),safeCell(new Date(a.startsAt).toLocaleString("ar-IQ")),safeCell(a.status==="scheduled"?"محجوز":a.status),safeCell(a.notes));$("appointmentsRows").appendChild(tr);});
+      $("appointmentsEmpty").classList.toggle("hidden",appointments.length>0);
+      optionList($("assignPatient"),patients,p=>p.fullName);
+      optionList($("appointmentPatient"),patients,p=>p.fullName);
+      optionList($("assignTherapist"),therapists,t=>t.displayName || t.uid);
+      optionList($("appointmentTherapist"),therapists,t=>t.displayName || t.uid);
+    }
+
+    $("loginForm").addEventListener("submit",async e=>{
+      e.preventDefault(); $("loginError").textContent="";
+      if(!configured){$("loginError").textContent="أدخل إعدادات Firebase أولاً.";return;}
+      $("loginBtn").disabled=true;
+      try { await signInWithEmailAndPassword(auth,$("email").value,$("password").value); }
+      catch(err){$("loginError").textContent="تعذر تسجيل الدخول. تحقق من بيانات الحساب وإعداد Authentication.";}
+      finally{$("loginBtn").disabled=false;}
+    });
+    $("logoutBtn").addEventListener("click",()=>signOut(auth));
+    onAuthStateChanged(auth,async user=>{
+      currentUser=user;
+      $("loginView").classList.toggle("hidden",!!user);
+      $("appView").classList.toggle("hidden",!user);
+      $("topActions").classList.toggle("hidden",!user);
+      if(!user){profile=null;return;}
+      try {
+        const snap=await getDoc(doc(db,"users",user.uid));
+        if(!snap.exists()) throw new Error("missing profile");
+        profile={uid:user.uid,...snap.data()};
+        $("rolePill").textContent=roleName(profile.role);
+        $("addPatientCard").classList.toggle("hidden",profile.role!=="manager");
+        $("assignCard").classList.toggle("hidden",profile.role!=="manager");
+        $("appointmentCard").classList.toggle("hidden",profile.role==="patient");
+        $("therapistField").classList.toggle("hidden",profile.role!=="manager");
+        await loadData();
+      } catch(err) { message("لا يوجد ملف صلاحيات صالح لهذا الحساب، أو لا تسمح قواعد Firestore بقراءته. راجع إعداد users وFirestore Rules.",true); }
+    });
+
+    $("patientForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      try{
+        await addDoc(collection(db,"patients"),{fullName:$("patientName").value.trim(),phone:$("patientPhone").value.trim(),
+          diagnosis:$("patientDiagnosis").value.trim(),discipline:$("patientDiscipline").value,assignedTherapistIds:[],createdAt:serverTimestamp()});
+        $("patientForm").reset();await loadData();message("تمت إضافة المريض.");
+      }catch{message("تعذرت إضافة المريض. تحقق من صلاحية المدير وقواعد Firestore.",true);}
+    });
+    $("assignForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      try{
+        await updateDoc(doc(db,"patients",$("assignPatient").value),{assignedTherapistIds:arrayUnion($("assignTherapist").value)});
+        await loadData();message("تم إسناد المريض إلى المعالج.");
+      }catch{message("تعذر الإسناد. تحقق من الحساب والصلاحيات.",true);}
+    });
+    $("appointmentForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      const therapistId=profile.role==="therapist"?currentUser.uid:$("appointmentTherapist").value;
+      try{
+        await addDoc(collection(db,"appointments"),{patientId:$("appointmentPatient").value,therapistId,
+          startsAt:new Date($("appointmentDate").value).toISOString(),status:"scheduled",
+          notes:$("appointmentNotes").value.trim(),createdAt:serverTimestamp()});
+        $("appointmentForm").reset();await loadData();message("تم تسجيل الموعد.");
+      }catch{message("تعذر تسجيل الموعد. تأكد من إسناد المريض إليك ومن قواعد الحماية.",true);}
+    });
+  </script>
+</body>
+</html>
